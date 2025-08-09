@@ -1,0 +1,13 @@
+[package]
+name = "DinoSerch"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+tokio = { version = "1.30", features = ["full"] }
+reqwest = { version = "0.11", features = ["json", "gzip"] }
+scraper = "0.13"
+
+[[bin]]
+name = "DinoSerch"
+path = "src/main.rs"
