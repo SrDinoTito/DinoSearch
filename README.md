@@ -17,3 +17,7 @@ Cada etapa corresponde a una función clave en el motor de búsqueda, desde el r
 ---
 
 Nota: Vamos por partes diria Jack.
+
+---
+
+

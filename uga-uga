@@ -1,0 +1,42 @@
+1. Crawling (Rastreo)
+Explorar URLs para obtener contenido HTML.
+
+Seguir enlaces para descubrir nuevas páginas.
+
+Controlar profundidad y frecuencia para no saturar servidores.
+
+Manejar errores, redirecciones, robots.txt.
+
+2. Parsing (Análisis)
+Extraer texto limpio (contenido visible).
+
+Extraer enlaces (para seguir el crawling).
+
+Extraer metadatos (títulos, descripciones, keywords).
+
+Limpieza y normalización de texto (quitar etiquetas HTML, scripts).
+
+3. Indexado
+Tokenizar texto en palabras.
+
+Construir índice invertido (palabra → documentos).
+
+Guardar metadatos junto a cada documento (URL, título, fecha).
+
+Posibilidad de calcular pesos (TF-IDF, frecuencia).
+
+4. Consulta (Search)
+Procesar consulta del usuario (tokenización).
+
+Buscar palabras en el índice invertido.
+
+Combinar resultados según operación booleana (AND, OR).
+
+Devolver lista de documentos que coinciden.
+
+5. Ranking
+Calcular relevancia de cada resultado (TF-IDF, PageRank, etc).
+
+Ordenar resultados de mayor a menor relevancia.
+
+Posibilidad de mejorar con aprendizaje automático.
