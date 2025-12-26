@@ -1,16 +1,111 @@
 [package]
-name = "DinoSerch"
-version = "0.1.0"
-edition = "2024"
+name = "dino-search"
+version = "1.1.0"
+edition = "2021"
+authors = ["DenoRuster"]
+description = "Motor de búsqueda educativo desarrollado en Rust"
+license = "MIT"
+repository = "https://github.com/username/dino-search"
+readme = "README.md"
+keywords = ["search-engine", "web-crawler", "rust", "educational"]
+categories = ["web-programming", "database"]
 
 [dependencies]
+# Serialización y deserialización de datos
+# Usado para: configuración, modelos de datos, respuestas JSON
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+
+# Runtime asíncrono
+# Usado para: operaciones I/O no bloqueantes, concurrencia
 tokio = { version = "1.30", features = ["full"] }
-reqwest = { version = "0.11", features = ["json", "gzip"] }
+
+# Cliente HTTP asíncrono
+# Usado para: fetch de páginas web durante el crawling
+# Features: json (parsing), gzip (compresión), rustls-tls (TLS seguro)
+reqwest = { version = "0.11", features = ["json", "gzip", "rustls-tls"], default-features = false }
+
+# Parser HTML
+# Usado para: extracción de contenido y enlaces de páginas web
 scraper = "0.13"
+
+# Manejo de URLs
+# Usado para: parsing, normalización y validación de URLs
 url = "2.5"
 
+# Sistema de logging estructurado
+# Usado para: observabilidad, debugging, monitoreo
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Cliente de base de datos PostgreSQL
+# Usado para: persistencia de URLs crawleadas e índice de búsqueda
+# Features: runtime-tokio-rustls (async), postgres, chrono (timestamps), uuid, migrate
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "postgres", "chrono", "uuid", "migrate"] }
+
+# Generación de identificadores únicos
+# Usado para: IDs de crawl jobs, identificadores de sesión
+uuid = { version = "1.0", features = ["v4", "serde"] }
+
+# Manejo de fechas y timestamps
+# Usado para: timestamps de crawling, metadatos temporales
+chrono = { version = "0.4", features = ["serde"] }
+
+# Expresiones regulares
+# Usado para: extracción de entidades, validación de patrones
+regex = "1.10"
+
+# Hashing criptográfico
+# Usado para: detección de contenido duplicado, checksums
+sha2 = "0.10"
+
+# Framework web HTTP
+# Usado para: API REST, endpoints de búsqueda y administración
+axum = { version = "0.7", features = ["macros"] }
+axum-extra = { version = "0.9", features = ["typed-header"] }
+
+# Middleware y utilidades para Axum
+# Usado para: CORS, logging, compresión
+tower = "0.4"
+tower-http = { version = "0.5", features = ["cors", "trace", "compression-gzip"] }
+
+# Autenticación JWT
+# Usado para: tokens de autenticación para la API
+jsonwebtoken = "9.2"
+
+# Documentación OpenAPI
+# Usado para: generación automática de documentación de API
+utoipa = { version = "4.2", features = ["axum_extras"] }
+utoipa-swagger-ui = { version = "6.0", features = ["axum"] }
+
+# Validación de datos
+# Usado para: validación de requests de la API
+validator = { version = "0.16", features = ["derive"] }
+
+# Manejo de errores
+# Usado para: errores descriptivos en la API
+thiserror = "1.0"
+
+[dev-dependencies]
+# Property-based testing
+# Usado para: tests que verifican propiedades invariantes del sistema
+proptest = "1.4"
+
 [[bin]]
-name = "DinoSerch"
+name = "dino-search"
 path = "src/main.rs"
+
+[lib]
+name = "dino_search"
+path = "src/lib.rs"
+
+# Configuración de perfiles de compilación
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+[profile.dev]
+opt-level = 0
+debug = true

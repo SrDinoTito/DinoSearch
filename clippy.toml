@@ -1,0 +1,26 @@
+# Configuración de Clippy para DinoSearch
+# Ejecutar con: cargo clippy
+
+# Límite de complejidad cognitiva para funciones
+cognitive-complexity-threshold = 25
+
+# Límite de argumentos en funciones
+too-many-arguments-threshold = 7
+
+# Límite de líneas en funciones
+too-many-lines-threshold = 100
+
+# Tipos que se consideran "grandes" para pass-by-value
+trivial-copy-size-limit = 8
+
+# Tipos permitidos en unwrap
+allowed-scripts = ["Latin"]
+
+# Macros que se consideran como print statements
+disallowed-macros = []
+
+# Métodos que no deberían usarse
+disallowed-methods = []
+
+# Tipos que no deberían usarse
+disallowed-types = []

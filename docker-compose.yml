@@ -1,0 +1,138 @@
+services:
+  # ==========================================================================
+  # PostgreSQL con extensiones vectoriales
+  # ==========================================================================
+  postgres:
+    image: pgvector/pgvector:pg15
+    container_name: dinosearch-postgres
+    environment:
+      POSTGRES_DB: ${DINO_DB_NAME:-dinosearch}
+      POSTGRES_USER: ${DINO_DB_USER:-dinouser}
+      POSTGRES_PASSWORD: ${DINO_DB_PASSWORD:-dinopass}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "${DINO_DB_PORT:-5432}:5432"
+    networks:
+      - dinosearch-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DINO_DB_USER:-dinouser} -d ${DINO_DB_NAME:-dinosearch}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # ==========================================================================
+  # DinoSearch API Server
+  # ==========================================================================
+  dinosearch:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dinosearch-app
+    environment:
+      # Modo de ejecución
+      DINO_MODE: api
+      
+      # Configuración de base de datos
+      DINO_DB_HOST: postgres
+      DINO_DB_PORT: 5432
+      DINO_DB_NAME: ${DINO_DB_NAME:-dinosearch}
+      DINO_DB_USER: ${DINO_DB_USER:-dinouser}
+      DINO_DB_PASSWORD: ${DINO_DB_PASSWORD:-dinopass}
+      DINO_DB_MAX_CONNECTIONS: ${DINO_DB_MAX_CONNECTIONS:-10}
+      DINO_DB_TIMEOUT_SECONDS: ${DINO_DB_TIMEOUT_SECONDS:-30}
+      
+      # Configuración del servidor API
+      DINO_API_HOST: 0.0.0.0
+      DINO_API_PORT: ${DINO_API_PORT:-3000}
+      
+      # Configuración del spider
+      DINO_SPIDER_MAX_DEPTH: ${DINO_SPIDER_MAX_DEPTH:-3}
+      DINO_SPIDER_MAX_URLS: ${DINO_SPIDER_MAX_URLS:-1000}
+      DINO_SPIDER_DELAY_MS: ${DINO_SPIDER_DELAY_MS:-1000}
+      DINO_SPIDER_USER_AGENT: ${DINO_SPIDER_USER_AGENT:-DinoSearch/1.0}
+      DINO_SPIDER_RESPECT_ROBOTS: ${DINO_SPIDER_RESPECT_ROBOTS:-true}
+      DINO_SPIDER_TIMEOUT_SECONDS: ${DINO_SPIDER_TIMEOUT_SECONDS:-30}
+      
+      # Logging
+      RUST_LOG: ${RUST_LOG:-info,dino_search=debug}
+    ports:
+      - "${DINO_API_PORT:-3000}:3000"
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - dinosearch-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3000/api/v1/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+  # ==========================================================================
+  # DinoSearch Crawler (opcional, para crawling en background)
+  # ==========================================================================
+  crawler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dinosearch-crawler
+    environment:
+      DINO_MODE: crawler
+      DINO_DB_HOST: postgres
+      DINO_DB_PORT: 5432
+      DINO_DB_NAME: ${DINO_DB_NAME:-dinosearch}
+      DINO_DB_USER: ${DINO_DB_USER:-dinouser}
+      DINO_DB_PASSWORD: ${DINO_DB_PASSWORD:-dinopass}
+      DINO_START_URL: ${DINO_START_URL:-https://www.rust-lang.org}
+      DINO_SPIDER_MAX_DEPTH: ${DINO_SPIDER_MAX_DEPTH:-2}
+      DINO_SPIDER_MAX_URLS: ${DINO_SPIDER_MAX_URLS:-50}
+      RUST_LOG: ${RUST_LOG:-info,dino_search=debug}
+    networks:
+      - dinosearch-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - crawler
+    restart: "no"
+
+  # ==========================================================================
+  # pgAdmin para administración de base de datos (opcional)
+  # ==========================================================================
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: dinosearch-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@dinosearch.local}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin123}
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - dinosearch-network
+    depends_on:
+      - postgres
+    profiles:
+      - admin
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+
+networks:
+  dinosearch-network:
+    driver: bridge

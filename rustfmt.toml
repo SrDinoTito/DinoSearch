@@ -1,0 +1,39 @@
+# Configuración de rustfmt para DinoSearch
+# Ejecutar con: cargo fmt
+
+# Edición de Rust
+edition = "2021"
+
+# Ancho máximo de línea
+max_width = 100
+
+# Usar tabs o espacios
+hard_tabs = false
+tab_spaces = 4
+
+# Imports
+imports_granularity = "Crate"
+group_imports = "StdExternalCrate"
+reorder_imports = true
+
+# Formato de funciones
+fn_single_line = false
+fn_args_layout = "Tall"
+
+# Formato de structs
+struct_lit_single_line = true
+
+# Comentarios
+wrap_comments = true
+comment_width = 80
+normalize_comments = true
+
+# Macros
+format_macro_matchers = true
+format_macro_bodies = true
+
+# Strings
+format_strings = true
+
+# Control flow
+match_block_trailing_comma = true

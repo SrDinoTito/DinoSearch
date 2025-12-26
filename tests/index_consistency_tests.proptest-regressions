@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 5299ebffabcbfdb4ea6060e063863280f6243babb58e7cb93d7d673deff15a9d # shrinks to document = Document { id: 98009d8a-b589-4087-8858-984e624dcdd7, url: "https://example.com/aaaaaaaaaa", title: Some("A aaAAAA A"), content: Some("AaaA Aa  .0A, ,.00 0.,a 0..00 0?0?pJ,u!?70kz09Yj?o"), content_hash: None, language: Some("es"), crawled_at: 2025-12-26T04:20:52.192831263Z, last_modified: None, status_code: Some(200), content_type: Some("text/html"), content_length: None, domain: Some("example.com"), path: None, meta_description: None, meta_keywords: None, canonical_url: None, word_count: None, readability_score: None, spam_score: 0.0, content_embedding: None }
